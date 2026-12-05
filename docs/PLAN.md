@@ -79,12 +79,12 @@ Build `agent/main.py` on the skeleton's `run(claim_id, thread_id, llm)` entry po
 
 Success criteria:
 
-- [ ] `uv run pytest -q agent` passes with a scripted stub model and no network
-- [ ] A test of a full run on a small claim: the claim ends `decided`, with a decision, events and a payment
-- [ ] A test where the stub approves $1,250 and tries to pay: the backend blocks it, the claim stays `awaiting_signoff`, and no payment is recorded
-- [ ] A test that the customer tool never returns contact details
-- [ ] `uv run -m agent --help`-style errors are clean: an unknown claim id prints a one-line error
-- [ ] Optional live check, with your key and `MODEL_NAME` if you want a free model: `uv run -m agent CLM-1001` leaves a decision on the claim and the activity log shows each step. It costs a few cents and I will not compare against the answer key
+- [x] `uv run pytest -q agent` passes with a scripted stub model and no network
+- [x] A test of a full run on a small claim: the claim ends `decided`, with a decision, events and a payment
+- [x] A test where the stub approves $1,250 and tries to pay: the backend blocks it, the claim stays `awaiting_signoff`, and no payment is recorded
+- [x] A test that the customer tool never returns contact details
+- [x] `uv run -m agent --help`-style errors are clean: an unknown claim id prints a one-line error
+- [x] Optional live check, with your key and `MODEL_NAME` if you want a free model: `uv run -m agent CLM-1001` leaves a decision on the claim and the activity log shows each step. It costs a few cents and I will not compare against the answer key
 
 ## Phase 4: Dashboard
 
