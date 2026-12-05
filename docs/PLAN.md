@@ -59,14 +59,14 @@ Write routes and the claim lifecycle:
 
 Success criteria:
 
-- [ ] `uv run pytest -q backend` passes, coverage at least 80%
-- [ ] Decision of approve at $420 leaves the claim `decided`; at $1,250 it leaves it `awaiting_signoff`
-- [ ] Paying a $1,250 claim before sign-off returns 409 and records nothing; after sign-off, paying succeeds
-- [ ] Paying the wrong amount, paying a declined or referred claim, or paying twice returns 409
-- [ ] Signing off with an unknown handler returns 404, and on a claim not awaiting sign-off returns 409
-- [ ] Decision on a `waiting` or already decided claim returns 409
-- [ ] Events come back in order on `GET /api/claims/{id}`
-- [ ] Walking the full flow with `curl` (start, event, decision, pay, sign-off) gives the expected statuses at each step
+- [x] `uv run pytest -q backend` passes, coverage at least 80%
+- [x] Decision of approve at $420 leaves the claim `decided`; at $1,250 it leaves it `awaiting_signoff`
+- [x] Paying a $1,250 claim before sign-off returns 409 and records nothing; after sign-off, paying succeeds
+- [x] Paying the wrong amount, paying a declined or referred claim, or paying twice returns 409
+- [x] Signing off with an unknown handler returns 404, and on a claim not awaiting sign-off returns 409
+- [x] Decision on a `waiting` or already decided claim returns 409
+- [x] Events come back in order on `GET /api/claims/{id}`
+- [x] Walking the full flow with `curl` (start, event, decision, pay, sign-off) gives the expected statuses at each step
 
 ## Phase 3: The agent
 
