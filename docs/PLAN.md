@@ -97,14 +97,14 @@ React, Vite and TypeScript strict, in `dashboard/src`. Instrument Sans, Instrume
 
 Success criteria:
 
-- [ ] `npm run check:ts` passes: Prettier, ESLint, `tsc` strict and vitest at 80% coverage
-- [ ] Component tests with mocked fetch cover the queue, the claim page for each status, the sign-off action and the instructions page
-- [ ] In the browser (Playwright MCP) against a running backend: the queue shows 25 claims; opening CLM-1001 shows its story and documents
-- [ ] After running the agent on one claim (stubbed seed data from a test fixture, or live if you approve), the claim page shows the decision and the activity log
-- [ ] A claim awaiting sign-off shows the Sign off button; signing off moves it to `decided` without a reload
-- [ ] The instructions page shows the text and has no edit controls
-- [ ] Screenshots in light and dark mode follow the brand: fonts, colors, no single-edge borders
-- [ ] The browser console has no errors
+- [x] `npm run check:ts` passes: Prettier, ESLint, `tsc` strict and vitest at 80% coverage
+- [x] Component tests with mocked fetch cover the queue, the claim page for each status, the sign-off action and the instructions page
+- [x] In the browser (Playwright MCP) against a running backend: the queue shows 25 claims; opening CLM-1001 shows its story and documents
+- [x] After running the agent on one claim (stubbed seed data from a test fixture, or live if you approve), the claim page shows the decision and the activity log
+- [x] A claim awaiting sign-off shows the Sign off button; signing off moves it to `decided` without a reload
+- [x] The instructions page shows the text and has no edit controls
+- [x] Screenshots in light and dark mode follow the brand: fonts, colors, no single-edge borders
+- [x] The browser console has no errors
 
 ## Phase 5: End-to-end tests, docs and final check
 

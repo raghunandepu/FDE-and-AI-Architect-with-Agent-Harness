@@ -1,0 +1,308 @@
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --muted: #4d6f7b;
+  --link: #0b6b8a;
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --tint: #e6eef0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #04232e;
+    --panel: #000000;
+    --ink: #cdd8db;
+    --muted: #8fa9b2;
+    --link: #6cc4e0;
+    --tint: #0a1a20;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--link);
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.right {
+  text-align: right;
+}
+
+.queue td.mono {
+  white-space: nowrap;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: var(--panel);
+}
+
+.brand {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tagline {
+  font-family: "Instrument Serif", serif;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+nav {
+  margin-left: auto;
+  display: flex;
+  gap: 1.5rem;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 3rem;
+}
+
+h1 {
+  font-size: 1.7rem;
+  margin: 0.5rem 0 1rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.count {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.count .number {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #073b4c;
+  white-space: nowrap;
+}
+
+.waiting {
+  --badge: var(--marigold);
+}
+.in_progress {
+  --badge: var(--cerulean);
+}
+.awaiting_signoff {
+  --badge: var(--coral);
+}
+.decided {
+  --badge: var(--sea-green);
+}
+
+.badge.in_progress {
+  color: #ffffff;
+}
+
+.badge.waiting,
+.badge.in_progress,
+.badge.awaiting_signoff,
+.badge.decided {
+  background: var(--badge);
+}
+
+.badge.approve {
+  background: var(--sea-green);
+}
+.badge.decline {
+  background: var(--raspberry);
+  color: #ffffff;
+}
+.badge.refer {
+  background: var(--marigold);
+}
+
+.count {
+  background: color-mix(in srgb, var(--badge) 28%, var(--panel));
+}
+
+.queue {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.queue th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 1rem;
+}
+
+.queue th.right {
+  text-align: right;
+}
+
+.queue td {
+  background: var(--panel);
+  padding: 0.6rem 1rem;
+}
+
+.queue td:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.queue td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.items {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.items td,
+.items th {
+  padding: 0.35rem 0;
+  text-align: left;
+}
+
+.items td.right {
+  text-align: right;
+}
+
+.document {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.document p {
+  margin: 0.25rem 0 0;
+}
+
+.activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.activity li {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.event-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.8rem;
+}
+
+.signoff {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+button {
+  background: var(--sea-green);
+  color: #073b4c;
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+select {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  border: none;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.alert {
+  color: var(--raspberry);
+}
+
+.instructions {
+  white-space: pre-wrap;
+  font-family: inherit;
+  margin: 0;
+}
