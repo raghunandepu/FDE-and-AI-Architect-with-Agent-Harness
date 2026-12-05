@@ -115,10 +115,10 @@ Success criteria:
 
 Success criteria:
 
-- [ ] `npm run e2e` passes on Windows
-- [ ] `npm run check` passes in full (Python, TypeScript, Playwright) with no thresholds lowered and no rules disabled
-- [ ] `docs/STATUS.md` lists every command and matches what is built
-- [ ] `git status` is clean after the final commit; pre-commit hook passed on every commit; nothing pushed
+- [x] `npm run e2e` passes on Windows
+- [x] `npm run check` passes in full (Python, TypeScript, Playwright) with no thresholds lowered and no rules disabled
+- [x] `docs/STATUS.md` lists every command and matches what is built
+- [x] `git status` is clean after the final commit; pre-commit hook passed on every commit; nothing pushed
 
 ## Process
 
