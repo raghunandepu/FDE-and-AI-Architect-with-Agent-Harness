@@ -3,7 +3,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
 
 from agent import __main__ as cli
-from agent import main
+from agent import harness, main
 from agent.tools import TOOLS
 
 
@@ -59,6 +59,8 @@ def test_tools_are_named_after_backend_operations(client):
         "get_claim",
         "get_policy",
         "get_claim_history",
+        "search_documents",
+        "get_section",
         "record_decision",
         "pay_claim",
     ]
@@ -66,9 +68,10 @@ def test_tools_are_named_after_backend_operations(client):
 
 
 def test_get_instructions(client):
-    text = client.get("/api/instructions").json()["text"]
-    assert text.startswith("# UnderCover Agent")
-    assert "## 10. How we work out your payment" in text
+    instructions = client.get("/api/instructions").json()
+    assert instructions["queue"].startswith("# Queue agent")
+    assert instructions["claim"].startswith("# Claim agent")
+    assert "## 10. How we work out your payment" not in instructions["claim"]
 
 
 def test_run_approves_and_pays_within_the_limit(client):
@@ -109,7 +112,7 @@ def test_run_uses_the_instructions_from_the_backend(client):
     main.run("CLM-1003", "thread-1", stub)
     system = stub.prompts[0][0]
     assert isinstance(system, SystemMessage)
-    assert system.content == client.get("/api/instructions").json()["text"]
+    assert system.content == client.get("/api/instructions").json()["claim"]
 
 
 def test_payment_over_the_limit_is_refused(client):
@@ -152,22 +155,143 @@ def test_run_needs_a_waiting_claim():
         main.run("CLM-1003", "thread-4", StubModel(messages=iter([])))
 
 
-def test_command_line(monkeypatch, capsys):
-    runs = []
-    monkeypatch.setattr(
-        cli,
-        "run",
-        lambda claim_id, thread_id: runs.append((claim_id, thread_id)) or "Done.",
-    )
-    cli.main(["CLM-1001"])
-    assert capsys.readouterr().out == "Done.\n"
-    assert runs[0][0] == "CLM-1001"
-    assert len(runs[0][1]) == 36
-
-
-def test_model_name(monkeypatch):
+def test_default_model(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.delenv("MODEL_NAME", raising=False)
-    assert main.model().model_name == "openai/gpt-6-luna"
+    llm = main.model()
+    assert llm.model_name == "deepseek/deepseek-v4.1-flash"
+    assert llm.reasoning_effort == "low"
     monkeypatch.setenv("MODEL_NAME", "openrouter/free")
-    assert main.model().model_name == "openrouter/free"
+    llm = main.model()
+    assert llm.model_name == "openrouter/free"
+    assert llm.reasoning_effort is None
+
+
+def test_reads_are_recorded_as_steps(client):
+    stub = script(
+        "CLM-1003",
+        "POL-2003",
+        "CUS-3003",
+        "refer",
+        0,
+    )
+    stub.messages = iter(
+        [
+            call("search_documents", query="repeat claims"),
+            call("get_section", document="wording", number=3),
+            call("get_section", document="manual", number=9),
+            call("get_section", document="manual", number=99),
+            AIMessage(content="Done."),
+        ]
+    )
+    main.run("CLM-1003", "thread-5", stub)
+    steps = client.get("/api/claims/CLM-1003/steps").json()
+    reads = [(i, s["content"]) for i, s in enumerate(steps) if s["kind"] == "read"]
+    assert [content for _, content in reads] == [
+        "Wording 3. Trip Delay",
+        "Manual 9. Repeat claims",
+    ]
+    kinds = [s["kind"] for s in steps]
+    assert kinds[:3] == ["tool_call", "tool_result", "tool_call"]
+    assert steps[1]["content"].startswith("search_documents: [")
+    assert steps[reads[0][0] - 1]["kind"] == "tool_result"
+
+
+def test_the_claim_agent_works_without_a_document_in_its_prompt(client):
+    stub = script("CLM-1003", "POL-2003", "CUS-3003", "refer", 0)
+    main.run("CLM-1003", "thread-6", stub)
+    wording = client.get("/api/documents/wording/sections/3").json()["text"]
+    assert wording not in stub.prompts[0][0].content
+
+
+def no_delay(monkeypatch):
+    monkeypatch.setattr(main, "RETRY_DELAY", 0)
+
+
+class Failing(StubModel):
+    """A model that raises on its second turn."""
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        if len(messages) > 2:
+            raise TimeoutError("The provider timed out")
+        return super()._generate(messages, stop, run_manager, **kwargs)
+
+
+def failing():
+    return Failing(messages=iter([call("get_claim", claim_id="CLM-1001")] * 5))
+
+
+def test_a_failed_claim_goes_back_then_is_left_for_a_handler(client, monkeypatch):
+    no_delay(monkeypatch)
+    first = harness.work_claim("CLM-1001", failing())
+    assert first.startswith("CLM-1001 failed, back in the queue: TimeoutError")
+    assert client.get("/api/claims/CLM-1001").json()["status"] == "waiting"
+
+    second = harness.work_claim("CLM-1001", failing())
+    assert second.startswith("CLM-1001 failed twice, left for a handler")
+    claim = client.get("/api/claims/CLM-1001").json()
+    assert claim["status"] == "decided"
+    assert claim["decision"]["decision"] == "refer"
+    assert claim["payment"] is None
+
+
+def test_a_claim_that_ends_without_a_decision_is_not_left_in_progress(client):
+    stub = StubModel(messages=iter([AIMessage(content="I give up.")]))
+    line = harness.work_claim("CLM-1001", stub)
+    assert (
+        line
+        == "CLM-1001 failed, back in the queue: The agent finished without a decision"
+    )
+    assert client.get("/api/claims/CLM-1001").json()["status"] == "waiting"
+
+
+def test_an_error_after_an_approval_still_pays_it_once(client, monkeypatch):
+    no_delay(monkeypatch)
+    stub = script("CLM-1001", "POL-2001", "CUS-3001", "approve", 420.0)
+    stub.messages = iter(
+        [
+            call(
+                "record_decision",
+                claim_id="CLM-1001",
+                decision="approve",
+                payout=420.0,
+                section="Wording section 3, Trip Delay",
+                reason="Covered.",
+            ),
+            call("get_claim", claim_id="CLM-1001"),
+        ]
+    )
+    line = harness.work_claim("CLM-1001", Failing(messages=stub.messages))
+    assert line == "CLM-1001 approve $420.00"
+    claim = client.get("/api/claims/CLM-1001").json()
+    assert claim["status"] == "decided"
+    assert claim["payment"]["amount"] == 420.0
+    assert harness.settle("CLM-1001") == "CLM-1001 approve $420.00"
+
+
+def test_a_held_approval_is_not_paid(client, monkeypatch):
+    no_delay(monkeypatch)
+    stub = StubModel(
+        messages=iter(
+            [
+                call(
+                    "record_decision",
+                    claim_id="CLM-1002",
+                    decision="approve",
+                    payout=1350.0,
+                    section="Wording section 3, Trip Delay",
+                    reason="Covered.",
+                ),
+                AIMessage(content="Done."),
+            ]
+        )
+    )
+    line = harness.work_claim("CLM-1002", stub)
+    assert line == "CLM-1002 approve $1,350.00, waiting for sign-off"
+    assert client.get("/api/claims/CLM-1002").json()["payment"] is None
+
+
+def test_command_line(monkeypatch, capsys, client):
+    monkeypatch.setattr(cli, "work_claim", lambda claim_id: f"{claim_id} refer $0.00")
+    cli.main(["CLM-1001"])
+    assert capsys.readouterr().out == "CLM-1001 refer $0.00\n"

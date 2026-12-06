@@ -1,17 +1,17 @@
-"""Work the queue with the UnderCover Agent: uv run -m agent [CLM-1001]"""
+"""Work a claim with the UnderCover Agent: uv run -m agent CLM-1001"""
 
 import sys
-import uuid
 
-from agent.main import run, work_queue
+from agent.harness import work_claim
+from agent.main import call_backend
 
 
 def main(args: list[str]) -> None:
-    """Work the claim named on the command line, or every waiting claim."""
-    if args:
-        print(run(args[0], str(uuid.uuid4())))
-    else:
-        work_queue()
+    """Work the claim named on the command line and print its decision and reason."""
+    print(work_claim(args[0]))
+    decision = call_backend("GET", f"/api/claims/{args[0]}")["decision"]
+    if decision:
+        print(decision["reason"])
 
 
 if __name__ == "__main__":

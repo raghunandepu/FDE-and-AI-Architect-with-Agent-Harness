@@ -122,16 +122,16 @@ Add the runs and todos tables, `start_run`, `save_todos`, `finish_run`, `get_lat
 
 Turn the pilot's agent into the claim agent: the new tools, the lookups, the retries and limits, the new default model, and `read` steps. Write `backend/instructions/claim.md`, and `get_instructions` returns `{queue, claim}` with a first draft of the queue file for now.
 
-- [ ] A pytest test checks the claim agent's tools are exactly `get_claim`, `get_policy`, `get_claim_history`, `search_documents`, `get_section`, `record_decision` and `pay_claim`, each named after a backend operation
-- [ ] A test checks that the claim agent's system prompt is the claim instructions from `get_instructions` and doesn't contain the text of any wording section
-- [ ] Stub model test: the stub searches the documents, reads a wording section and a manual section, decides and pays. The claim has `read` steps for both sections, in order, between its other steps
-- [ ] The pilot's stub tests (within the limit, over the limit, a decline, a referral) still pass with the new tools
-- [ ] Stub model test: a stub that raises on its second turn makes the claim agent fail, and `work_claim`'s failure handling returns the claim to `waiting`. A second failure leaves it decided as a referral for a handler
-- [ ] Stub model test: a stub that raises after the decision on an approval within the limit leaves the claim paid exactly once and not returned to the queue
-- [ ] A test checks that the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and that `MODEL_NAME` overrides it
+- [x] A pytest test checks the claim agent's tools are exactly `get_claim`, `get_policy`, `get_claim_history`, `search_documents`, `get_section`, `record_decision` and `pay_claim`, each named after a backend operation
+- [x] A test checks that the claim agent's system prompt is the claim instructions from `get_instructions` and doesn't contain the text of any wording section
+- [x] Stub model test: the stub searches the documents, reads a wording section and a manual section, decides and pays. The claim has `read` steps for both sections, in order, between its other steps
+- [x] The pilot's stub tests (within the limit, over the limit, a decline, a referral) still pass with the new tools
+- [x] Stub model test: a stub that raises on its second turn makes the claim agent fail, and `work_claim`'s failure handling returns the claim to `waiting`. A second failure leaves it decided as a referral for a handler
+- [x] Stub model test: a stub that raises after the decision on an approval within the limit leaves the claim paid exactly once and not returned to the queue
+- [x] A test checks that the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and that `MODEL_NAME` overrides it
 - [ ] Live, after a reseed: `uv run -m agent CLM-1001` prints a reply of two or three sentences. `curl -s localhost:8000/api/claims/CLM-1001/steps` shows calls to `search_documents` and `get_section` and `read` steps, and the claim is approved for 420.0 and paid
 - [ ] Live, after a reseed: a claim the manual changes, found by reading the claims and the manual, not `data/evals/`, is decided with a manual section in its steps
-- [ ] `npm run check` passes
+- [x] `npm run check` passes
 
 ## Phase 4: The queue agent
 
