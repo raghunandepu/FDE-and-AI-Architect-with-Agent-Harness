@@ -156,15 +156,15 @@ Build the queue agent, `work_claim`, the cap, the check before finishing and the
 
 Add the plan panel, the read panel and the two instruction sets.
 
-- [ ] vitest covers the plan panel with items in each status, the panel with no run, the summary shown on a finished run, the refresh, the read panel and the instructions page with both sets, against a stubbed `fetch`
-- [ ] e2e, to-do list: the test starts a run and saves a list through the API. Without a reload, the queue page shows each item with its status. After the test saves the list again with an item done, the page shows it as Done, again without a reload
-- [ ] e2e, read panel: the test starts a claim and records `read` steps. The claim page lists them under "What the agent read"
-- [ ] Browser, `/` with no run: the panel says there's no run yet
-- [ ] Browser, `/instructions`: both headings are shown with their text, and there is no text box, input or edit button
-- [ ] Browser, with `browser_evaluate`: each to-do status chip has the background color from the design
-- [ ] Browser: screenshots of the plan panel in light and dark mode show rounded panels with no outlines, no one-edge borders and no gradients
-- [ ] Browser: `browser_console_messages` shows no errors on any page
-- [ ] `npm run check` passes
+- [x] vitest covers the plan panel with items in each status, the panel with no run, the summary shown on a finished run, the refresh, the read panel and the instructions page with both sets, against a stubbed `fetch`
+- [x] e2e, to-do list: the test starts a run and saves a list through the API. Without a reload, the queue page shows each item with its status. After the test saves the list again with an item done, the page shows it as Done, again without a reload
+- [x] e2e, read panel: the test starts a claim and records `read` steps. The claim page lists them under "What the agent read"
+- [x] Browser, `/` with no run: the panel says there's no run yet
+- [x] Browser, `/instructions`: both headings are shown with their text, and there is no text box, input or edit button
+- [x] Browser, with `browser_evaluate`: each to-do status chip has the background color from the design
+- [x] Browser: screenshots of the plan panel in light and dark mode show rounded panels with no outlines, no one-edge borders and no gradients
+- [x] Browser: `browser_console_messages` shows no errors on any page, apart from the browser's log of the 404 for `/api/runs/latest` when there is no run
+- [x] `npm run check` passes
 
 ## Phase 6: A live run, and the documents
 

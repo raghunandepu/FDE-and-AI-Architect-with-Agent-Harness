@@ -1,7 +1,8 @@
 export type Status =
   "waiting" | "in_progress" | "waiting_for_sign_off" | "decided";
 export type DecisionKind = "approve" | "decline" | "refer";
-export type StepKind = "tool_call" | "tool_result" | "message";
+export type StepKind = "tool_call" | "tool_result" | "message" | "read";
+export type TodoStatus = "to_do" | "in_progress" | "done" | "left_for_handler";
 
 export interface ClaimSummary {
   claim_id: string;
@@ -103,6 +104,20 @@ export interface Step {
   created_at: string;
 }
 
+export interface Todo {
+  text: string;
+  status: TodoStatus;
+}
+
+export interface Run {
+  run_id: number;
+  started_at: string;
+  cap: number;
+  summary: string | null;
+  finished_at: string | null;
+  todos: Todo[];
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -147,6 +162,11 @@ export const api = {
     ),
   getInstructions: () =>
     request<{ queue: string; claim: string }>("/api/instructions"),
+  getLatestRun: () =>
+    request<Run>("/api/runs/latest").catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }),
   listHandlers: () => request<Handler[]>("/api/handlers"),
   signOff: (claimId: string, handlerId: string) =>
     post<Claim>(`${claimPath(claimId)}/sign-off`, { handler_id: handlerId }),

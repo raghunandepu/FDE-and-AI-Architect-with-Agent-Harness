@@ -193,6 +193,46 @@ p {
   color: #ffffff;
 }
 
+.todo-to_do {
+  background: var(--cerulean);
+  color: #ffffff;
+}
+
+.todo-in_progress {
+  background: var(--marigold);
+}
+
+.todo-done {
+  background: var(--sea-green);
+}
+
+.todo-left_for_handler {
+  background: var(--coral);
+}
+
+.plan {
+  margin-bottom: 20px;
+}
+
+.todos,
+.reads {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.todos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary {
+  margin-top: 16px;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
