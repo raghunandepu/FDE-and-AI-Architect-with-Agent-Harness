@@ -9,6 +9,9 @@ DecisionKind = Literal["approve", "decline", "refer"]
 StepKind = Literal["tool_call", "tool_result", "message", "read"]
 
 
+TodoStatus = Literal["to_do", "in_progress", "done", "left_for_handler"]
+
+
 class Item(BaseModel):
     description: str
     category: str
@@ -125,6 +128,20 @@ class SectionHit(SectionRef):
     excerpt: str
 
 
+class Todo(BaseModel):
+    text: str = Field(min_length=1)
+    status: TodoStatus
+
+
+class Run(BaseModel):
+    run_id: int
+    started_at: str
+    cap: int
+    summary: str | None
+    finished_at: str | None
+    todos: list[Todo]
+
+
 class Instructions(BaseModel):
     text: str
 
@@ -166,3 +183,19 @@ class PaymentRequest(BaseModel):
 
 class SignOffRequest(BaseModel):
     handler_id: str
+
+
+class RunRequest(BaseModel):
+    cap: int = Field(ge=0, description="The most claims the run may start")
+
+
+class TodosRequest(BaseModel):
+    items: list[Todo]
+
+
+class FinishRequest(BaseModel):
+    summary: str = Field(min_length=1, description="A short summary for the handlers")
+
+
+class FailureRequest(BaseModel):
+    error: str = Field(min_length=1, description="What went wrong")

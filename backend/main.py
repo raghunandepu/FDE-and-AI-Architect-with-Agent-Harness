@@ -17,12 +17,16 @@ from backend.models import (
     ClaimSummary,
     Decision,
     DecisionRequest,
+    FailureRequest,
+    FinishRequest,
     Handler,
     Instructions,
     Payment,
     PaymentRequest,
     Policy,
     PreviousClaim,
+    Run,
+    RunRequest,
     Section,
     SectionHit,
     SectionRef,
@@ -30,8 +34,11 @@ from backend.models import (
     StartRequest,
     Step,
     StepRequest,
+    Todo,
+    TodosRequest,
 )
 
+MAX_ATTEMPTS = 2
 INSTRUCTIONS = Path(__file__).parent / "instructions.md"
 
 
@@ -329,4 +336,87 @@ def sign_off_claim(claim_id: str, request: SignOffRequest, db: Database) -> Clai
         )
     pay(db, claim_id, claim["payout"], handler.name)
     db.execute("UPDATE claims SET status = 'decided' WHERE claim_id = ?", (claim_id,))
+    return to_claim(find_claim(db, claim_id))
+
+
+def to_run(db: sqlite3.Connection, run_id: int) -> Run:
+    """Build a run with its to-do list, or raise a 404."""
+    row = db.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, f"Run {run_id} not found")
+    todos = db.execute(
+        "SELECT text, status FROM todos WHERE run_id = ? ORDER BY position", (run_id,)
+    ).fetchall()
+    return Run(**dict(row), todos=[Todo(**dict(todo)) for todo in todos])
+
+
+@app.post("/api/runs", operation_id="start_run")
+def start_run(request: RunRequest, db: Database) -> Run:
+    """Start a run of the queue agent, capped at a number of claims."""
+    run_id = db.execute(
+        "INSERT INTO runs (started_at, cap) VALUES (?, ?)", (now(), request.cap)
+    ).lastrowid
+    return to_run(db, run_id or 0)
+
+
+@app.get("/api/runs/latest", operation_id="get_latest_run")
+def get_latest_run(db: Database) -> Run:
+    """Get the most recent run with its to-do list and summary."""
+    row = db.execute("SELECT max(run_id) FROM runs").fetchone()
+    if row[0] is None:
+        raise HTTPException(404, "There has been no run")
+    return to_run(db, row[0])
+
+
+@app.put("/api/runs/{run_id}/todos", operation_id="save_todos")
+def save_todos(run_id: int, request: TodosRequest, db: Database) -> Run:
+    """Replace the to-do list of a run."""
+    to_run(db, run_id)
+    db.execute("DELETE FROM todos WHERE run_id = ?", (run_id,))
+    db.executemany(
+        "INSERT INTO todos VALUES (?, ?, ?, ?)",
+        [(run_id, i, item.text, item.status) for i, item in enumerate(request.items)],
+    )
+    return to_run(db, run_id)
+
+
+@app.post("/api/runs/{run_id}/finish", operation_id="finish_run")
+def finish_run(run_id: int, request: FinishRequest, db: Database) -> Run:
+    """Finish a run with a short summary for the handlers."""
+    if to_run(db, run_id).finished_at is not None:
+        raise HTTPException(409, f"Run {run_id} is already finished")
+    db.execute(
+        "UPDATE runs SET summary = ?, finished_at = ? WHERE run_id = ?",
+        (request.summary, now(), run_id),
+    )
+    return to_run(db, run_id)
+
+
+@app.post("/api/claims/{claim_id}/failure", operation_id="fail_claim")
+def fail_claim(claim_id: str, request: FailureRequest, db: Database) -> Claim:
+    """Record an agent failure: the claim goes back in the queue, or is referred."""
+    claim = find_claim(db, claim_id)
+    if claim["status"] != "in_progress":
+        raise HTTPException(409, f"Claim {claim_id} is not in progress")
+    attempts = db.execute(
+        "UPDATE claims SET attempts = attempts + 1 WHERE claim_id = ?"
+        " RETURNING attempts",
+        (claim_id,),
+    ).fetchone()[0]
+    if attempts < MAX_ATTEMPTS:
+        db.execute(
+            "UPDATE claims SET status = 'waiting' WHERE claim_id = ?", (claim_id,)
+        )
+    else:
+        reason = (
+            f"The agent failed twice, last with: {request.error} "
+            "A handler needs to decide this claim."
+        )
+        db.execute(
+            "INSERT INTO decisions VALUES (?, 'refer', 0, 'Not decided', ?, ?)",
+            (claim_id, reason, now()),
+        )
+        db.execute(
+            "UPDATE claims SET status = 'decided' WHERE claim_id = ?", (claim_id,)
+        )
     return to_claim(find_claim(db, claim_id))

@@ -107,16 +107,16 @@ Split both documents into sections at seeding, add `list_sections`, `search_docu
 
 Add the runs and todos tables, `start_run`, `save_todos`, `finish_run`, `get_latest_run`, the `attempts` column and `fail_claim`.
 
-- [ ] `curl -s localhost:8000/api/runs/latest` returns 404 on a fresh database
-- [ ] After `start_run` with cap 5, `get_latest_run` returns the run with cap 5, an empty to-do list and no summary
-- [ ] `save_todos` with three items stores them in order, and a second `save_todos` replaces them. A status outside the four returns 422, and an unknown run returns 404
-- [ ] `finish_run` stores the summary and the finish time, and a second call returns 409
-- [ ] `fail_claim` on an in-progress claim returns it `waiting` with attempts 1. After a second `start_claim` and `fail_claim`, the claim is `decided`, with a referral, payout 0, the section "Not decided" and a reason that names the error and says it failed twice
-- [ ] `fail_claim` on a waiting or decided claim returns 409
-- [ ] After `fail_claim`, `record_decision` on the claim returns 409 until it is started again, and `pay_claim` never records a second payment
-- [ ] `uv run -m backend.seed` resets runs, todos and attempts
-- [ ] The OpenAPI test passes with the new operations
-- [ ] `npm run check` passes
+- [x] `curl -s localhost:8000/api/runs/latest` returns 404 on a fresh database
+- [x] After `start_run` with cap 5, `get_latest_run` returns the run with cap 5, an empty to-do list and no summary
+- [x] `save_todos` with three items stores them in order, and a second `save_todos` replaces them. A status outside the four returns 422, and an unknown run returns 404
+- [x] `finish_run` stores the summary and the finish time, and a second call returns 409
+- [x] `fail_claim` on an in-progress claim returns it `waiting` with attempts 1. After a second `start_claim` and `fail_claim`, the claim is `decided`, with a referral, payout 0, the section "Not decided" and a reason that names the error and says it failed twice
+- [x] `fail_claim` on a waiting or decided claim returns 409
+- [x] After `fail_claim`, `record_decision` on the claim returns 409 until it is started again, and `pay_claim` never records a second payment
+- [x] `uv run -m backend.seed` resets runs, todos and attempts
+- [x] The OpenAPI test passes with the new operations
+- [x] `npm run check` passes
 
 ## Phase 3: The claim agent
 
