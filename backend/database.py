@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -14,6 +15,13 @@ SCHEMA = """
 CREATE TABLE settings (
     payout_approval_limit REAL NOT NULL,
     policy_wording TEXT NOT NULL
+);
+CREATE TABLE sections (
+    document TEXT NOT NULL,
+    number INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    text TEXT NOT NULL,
+    PRIMARY KEY (document, number)
 );
 CREATE TABLE handlers (
     handler_id TEXT PRIMARY KEY,
@@ -90,6 +98,20 @@ def load(name: str) -> Any:
     return json.loads((DATA / name).read_text(encoding="utf-8"))
 
 
+DOCUMENTS = {"wording": "policy_wording.md", "manual": "claims_manual.md"}
+HEADING = re.compile(r"^## (\d+)\. (.+)$", re.MULTILINE)
+
+
+def split_sections(document: str, markdown: str) -> list[tuple[str, int, str, str]]:
+    """Split a document at its numbered ## headings into section rows."""
+    headings = list(HEADING.finditer(markdown))
+    ends = [h.start() for h in headings[1:]] + [len(markdown)]
+    return [
+        (document, int(h[1]), h[2], markdown[h.start() : end].strip())
+        for h, end in zip(headings, ends, strict=True)
+    ]
+
+
 def seed(path: Path) -> dict[str, int]:
     """Build a fresh database at path from data/ and count what it holds."""
     company = load("company.json")
@@ -124,6 +146,11 @@ def seed(path: Path) -> dict[str, int]:
             "INSERT INTO claims VALUES (?, ?, ?, 'waiting', NULL)",
             [(c["claim_id"], c["customer_id"], json.dumps(c)) for c in claims],
         )
+        for document, filename in DOCUMENTS.items():
+            connection.executemany(
+                "INSERT INTO sections VALUES (?, ?, ?, ?)",
+                split_sections(document, (DATA / filename).read_text(encoding="utf-8")),
+            )
     return {
         "claims": len(claims),
         "policies": len(policies),

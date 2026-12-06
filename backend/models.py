@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, model_validator
 
 Status = Literal["waiting", "in_progress", "waiting_for_sign_off", "decided"]
 DecisionKind = Literal["approve", "decline", "refer"]
-StepKind = Literal["tool_call", "tool_result", "message"]
+StepKind = Literal["tool_call", "tool_result", "message", "read"]
 
 
 class Item(BaseModel):
@@ -109,6 +109,20 @@ class Step(BaseModel):
     kind: StepKind
     content: str
     created_at: str
+
+
+class SectionRef(BaseModel):
+    document: str
+    number: int
+    title: str
+
+
+class Section(SectionRef):
+    text: str
+
+
+class SectionHit(SectionRef):
+    excerpt: str
 
 
 class Instructions(BaseModel):

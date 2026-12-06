@@ -1,6 +1,7 @@
 """The UnderCover backend."""
 
 import json
+import re
 import sqlite3
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, closing
@@ -22,6 +23,9 @@ from backend.models import (
     PaymentRequest,
     Policy,
     PreviousClaim,
+    Section,
+    SectionHit,
+    SectionRef,
     SignOffRequest,
     StartRequest,
     Step,
@@ -169,6 +173,60 @@ def get_instructions(db: Database) -> Instructions:
     """Get the agent's instructions, followed by the policy wording."""
     wording = db.execute("SELECT policy_wording FROM settings").fetchone()[0]
     return Instructions(text=f"{INSTRUCTIONS.read_text(encoding='utf-8')}\n{wording}")
+
+
+def find_section(db: sqlite3.Connection, document: str, number: int) -> sqlite3.Row:
+    """Return one section's row, or raise a 404."""
+    row = db.execute(
+        "SELECT * FROM sections WHERE document = ? AND number = ?", (document, number)
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, f"Section {number} of {document} not found")
+    return row
+
+
+@app.get("/api/documents/search/{query}", operation_id="search_documents")
+def search_documents(query: str, db: Database) -> list[SectionHit]:
+    """Search the wording and the manual for sections that use the query words."""
+    words = re.findall(r"\w+", query.lower())
+    hits = []
+    for row in db.execute("SELECT * FROM sections ORDER BY document, number"):
+        text = f"{row['title']} {row['text']}".lower()
+        score = sum(text.count(word) for word in words)
+        if score:
+            body = row["text"]
+            found = [i for w in words if (i := body.lower().find(w)) >= 0]
+            start = max(min(found, default=0) - 60, 0)
+            excerpt = " ".join(body[start : start + 200].split())
+            hits.append(
+                (
+                    score,
+                    SectionHit(
+                        document=row["document"],
+                        number=row["number"],
+                        title=row["title"],
+                        excerpt=excerpt,
+                    ),
+                )
+            )
+    return [hit for _, hit in sorted(hits, key=lambda pair: -pair[0])]
+
+
+@app.get("/api/documents/{document}/sections", operation_id="list_sections")
+def list_sections(document: str, db: Database) -> list[SectionRef]:
+    """List the numbers and titles of a document's sections, wording or manual."""
+    rows = db.execute(
+        "SELECT * FROM sections WHERE document = ? ORDER BY number", (document,)
+    ).fetchall()
+    if not rows:
+        raise HTTPException(404, f"Document {document} not found")
+    return [SectionRef(**dict(row)) for row in rows]
+
+
+@app.get("/api/documents/{document}/sections/{number}", operation_id="get_section")
+def get_section(document: str, number: int, db: Database) -> Section:
+    """Get one section of the wording or the manual in full."""
+    return Section(**dict(find_section(db, document, number)))
 
 
 @app.get("/api/handlers", operation_id="list_handlers")
