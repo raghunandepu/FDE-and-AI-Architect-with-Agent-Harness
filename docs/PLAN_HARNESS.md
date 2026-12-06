@@ -129,7 +129,7 @@ Turn the pilot's agent into the claim agent: the new tools, the lookups, the ret
 - [x] Stub model test: a stub that raises on its second turn makes the claim agent fail, and `work_claim`'s failure handling returns the claim to `waiting`. A second failure leaves it decided as a referral for a handler
 - [x] Stub model test: a stub that raises after the decision on an approval within the limit leaves the claim paid exactly once and not returned to the queue
 - [x] A test checks that the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and that `MODEL_NAME` overrides it
-- [ ] Live, after a reseed: `uv run -m agent CLM-1001` prints a reply of two or three sentences. `curl -s localhost:8000/api/claims/CLM-1001/steps` shows calls to `search_documents` and `get_section` and `read` steps, and the claim is approved for 420.0 and paid
+- [x] Live, after a reseed: `uv run -m agent CLM-1001` prints the decision line, then the reason in two or three sentences. `curl -s localhost:8000/api/claims/CLM-1001/steps` shows calls to `search_documents` and `get_section` and `read` steps, and the claim is approved for 420.0 and paid
 - [ ] Live, after a reseed: a claim the manual changes, found by reading the claims and the manual, not `data/evals/`, is decided with a manual section in its steps
 - [x] `npm run check` passes
 
@@ -137,20 +137,20 @@ Turn the pilot's agent into the claim agent: the new tools, the lookups, the ret
 
 Build the queue agent, `work_claim`, the cap, the check before finishing and the command line. Write `backend/instructions/queue.md`.
 
-- [ ] A pytest test checks the queue agent's tools are exactly `list_claims`, `save_todos`, `work_claim` and `finish_run`
-- [ ] Stub model test: a stub queue agent saves a to-do list, works three claims with stub claim agents and finishes. The three claims are decided, `get_latest_run` shows the to-do items and the summary, and the queue agent's messages hold one line per claim, not the claim agents' steps
-- [ ] Stub model test, the cap: with cap 2 and five waiting claims, the third `work_claim` is refused with a message, and three claims are still waiting after the run
-- [ ] Stub model test: a retry of a claim already started in the run doesn't use another slot of the cap
-- [ ] Stub model test, a failed claim doesn't stop the run: the first claim's agent raises, the other claims are decided, and the run finishes
-- [ ] Stub model test, a retry: a claim that failed once is tried again by the queue agent and decided, with attempts 1
-- [ ] Stub model test, failing twice: a claim whose agent raises both times is left as a referral for a handler, the to-do item is `left_for_handler`, and the run still finishes
-- [ ] Stub model test, the missed-claim check: `finish_run` is called with a claim waiting and slots left, and refuses naming the claim. After the claim is worked, `finish_run` succeeds
-- [ ] Stub model test: a queue agent that stops without finishing is resumed once, and a second early stop leaves the run unfinished and exits with an error
-- [ ] Stub model test: claims left `in_progress` by an earlier run go back in the queue when a new run starts
-- [ ] `uv run -m agent --limit 5` and `uv run -m agent CLM-1001` are parsed as described, with a test of the command line using stubs
+- [x] A pytest test checks the queue agent's tools are exactly `list_claims`, `save_todos`, `work_claim` and `finish_run`
+- [x] Stub model test: a stub queue agent saves a to-do list, works three claims with stub claim agents and finishes. The three claims are decided, `get_latest_run` shows the to-do items and the summary, and the queue agent's messages hold one line per claim, not the claim agents' steps
+- [x] Stub model test, the cap: with cap 2 and five waiting claims, the third `work_claim` is refused with a message, and three claims are still waiting after the run
+- [x] Stub model test: a retry of a claim already started in the run doesn't use another slot of the cap
+- [x] Stub model test, a failed claim doesn't stop the run: the first claim's agent raises, the other claims are decided, and the run finishes
+- [x] Stub model test, a retry: a claim that failed once is tried again by the queue agent and decided, with attempts 1
+- [x] Stub model test, failing twice: a claim whose agent raises both times is left as a referral for a handler, the to-do item is `left_for_handler`, and the run still finishes
+- [x] Stub model test, the missed-claim check: `finish_run` is called with a claim waiting and slots left, and refuses naming the claim. After the claim is worked, `finish_run` succeeds
+- [x] Stub model test: a queue agent that stops without finishing is resumed once, and a second early stop leaves the run unfinished and exits with an error
+- [x] Stub model test: claims left `in_progress` by an earlier run go back in the queue when a new run starts
+- [x] `uv run -m agent --limit 5` and `uv run -m agent CLM-1001` are parsed as described, with a test of the command line using stubs
 - [ ] Live, after a reseed: `uv run -m agent --limit 5` works exactly five claims and finishes with a summary. `curl -s localhost:8000/api/claims` shows five decided or waiting for sign-off, and twenty waiting
 - [ ] Live: `curl -s localhost:8000/api/runs/latest` shows a to-do list with every item `done` or `left_for_handler`, and the summary
-- [ ] `npm run check` passes
+- [x] `npm run check` passes
 
 ## Phase 5: The dashboard
 

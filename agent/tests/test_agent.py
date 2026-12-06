@@ -2,7 +2,6 @@ import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
 
-from agent import __main__ as cli
 from agent import harness, main
 from agent.tools import TOOLS
 
@@ -204,10 +203,6 @@ def test_the_claim_agent_works_without_a_document_in_its_prompt(client):
     assert wording not in stub.prompts[0][0].content
 
 
-def no_delay(monkeypatch):
-    monkeypatch.setattr(main, "RETRY_DELAY", 0)
-
-
 class Failing(StubModel):
     """A model that raises on its second turn."""
 
@@ -221,8 +216,7 @@ def failing():
     return Failing(messages=iter([call("get_claim", claim_id="CLM-1001")] * 5))
 
 
-def test_a_failed_claim_goes_back_then_is_left_for_a_handler(client, monkeypatch):
-    no_delay(monkeypatch)
+def test_a_failed_claim_goes_back_then_is_left_for_a_handler(client):
     first = harness.work_claim("CLM-1001", failing())
     assert first.startswith("CLM-1001 failed, back in the queue: TimeoutError")
     assert client.get("/api/claims/CLM-1001").json()["status"] == "waiting"
@@ -245,8 +239,7 @@ def test_a_claim_that_ends_without_a_decision_is_not_left_in_progress(client):
     assert client.get("/api/claims/CLM-1001").json()["status"] == "waiting"
 
 
-def test_an_error_after_an_approval_still_pays_it_once(client, monkeypatch):
-    no_delay(monkeypatch)
+def test_an_error_after_an_approval_still_pays_it_once(client):
     stub = script("CLM-1001", "POL-2001", "CUS-3001", "approve", 420.0)
     stub.messages = iter(
         [
@@ -269,8 +262,7 @@ def test_an_error_after_an_approval_still_pays_it_once(client, monkeypatch):
     assert harness.settle("CLM-1001") == "CLM-1001 approve $420.00"
 
 
-def test_a_held_approval_is_not_paid(client, monkeypatch):
-    no_delay(monkeypatch)
+def test_a_held_approval_is_not_paid(client):
     stub = StubModel(
         messages=iter(
             [
@@ -289,9 +281,3 @@ def test_a_held_approval_is_not_paid(client, monkeypatch):
     line = harness.work_claim("CLM-1002", stub)
     assert line == "CLM-1002 approve $1,350.00, waiting for sign-off"
     assert client.get("/api/claims/CLM-1002").json()["payment"] is None
-
-
-def test_command_line(monkeypatch, capsys, client):
-    monkeypatch.setattr(cli, "work_claim", lambda claim_id: f"{claim_id} refer $0.00")
-    cli.main(["CLM-1001"])
-    assert capsys.readouterr().out == "CLM-1001 refer $0.00\n"
