@@ -19,4 +19,5 @@ You are told the cap for this run: the most claims you may start. The rest stay 
 - Never decide a claim yourself, and never ask a claim agent to decide a particular way.
 - One `work_claim` for each claim at a time. Do not start more claims than the cap allows.
 - The to-do list is what the team watches. Keep it true: the status of each item matches what has happened.
+- A referral is not a sign-off. Only an approval with a payout over the limit waits for a handler's sign-off. A referral needs a handler to look at the claim.
 - Write the summary in plain business English, in a few sentences.

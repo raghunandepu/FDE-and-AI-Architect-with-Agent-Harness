@@ -130,7 +130,7 @@ Turn the pilot's agent into the claim agent: the new tools, the lookups, the ret
 - [x] Stub model test: a stub that raises after the decision on an approval within the limit leaves the claim paid exactly once and not returned to the queue
 - [x] A test checks that the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and that `MODEL_NAME` overrides it
 - [x] Live, after a reseed: `uv run -m agent CLM-1001` prints the decision line, then the reason in two or three sentences. `curl -s localhost:8000/api/claims/CLM-1001/steps` shows calls to `search_documents` and `get_section` and `read` steps, and the claim is approved for 420.0 and paid
-- [ ] Live, after a reseed: a claim the manual changes, found by reading the claims and the manual, not `data/evals/`, is decided with a manual section in its steps
+- [x] Live, after a reseed: a claim the manual changes, found by reading the claims and the manual, not `data/evals/`, is decided with a manual section in its steps (CLM-1019 on manual section 9 and CLM-1023 on manual section 5, in the phase 6 run)
 - [x] `npm run check` passes
 
 ## Phase 4: The queue agent
@@ -148,8 +148,8 @@ Build the queue agent, `work_claim`, the cap, the check before finishing and the
 - [x] Stub model test: a queue agent that stops without finishing is resumed once, and a second early stop leaves the run unfinished and exits with an error
 - [x] Stub model test: claims left `in_progress` by an earlier run go back in the queue when a new run starts
 - [x] `uv run -m agent --limit 5` and `uv run -m agent CLM-1001` are parsed as described, with a test of the command line using stubs
-- [ ] Live, after a reseed: `uv run -m agent --limit 5` works exactly five claims and finishes with a summary. `curl -s localhost:8000/api/claims` shows five decided or waiting for sign-off, and twenty waiting
-- [ ] Live: `curl -s localhost:8000/api/runs/latest` shows a to-do list with every item `done` or `left_for_handler`, and the summary
+- [x] Live, after a reseed: `uv run -m agent --limit 5` works exactly five claims and finishes with a summary. `curl -s localhost:8000/api/claims` shows five decided or waiting for sign-off, and twenty waiting
+- [x] Live: `curl -s localhost:8000/api/runs/latest` shows a to-do list with every item `done` or `left_for_handler`, and the summary
 - [x] `npm run check` passes
 
 ## Phase 5: The dashboard
@@ -170,14 +170,14 @@ Add the plan panel, the read panel and the two instruction sets.
 
 Run the harness for real and bring the documents up to date.
 
-- [ ] Live, after `uv run -m backend.seed`: `uv run -m agent --limit 5` with the default model works five claims on its own, and `npm run dev` is running
-- [ ] Live, in the browser: snapshots during the run show the to-do list filling in and items moving from To do to In progress to Done, and the queue counts changing. Afterwards, each of the five claims shows its steps and a "What the agent read" panel, and twenty claims are still Waiting
-- [ ] Live: every decision has a section and a reason of two or three sentences. Every approval over $1,000 is waiting for sign-off with no payment. Every other approval is paid exactly its payout
-- [ ] `docs/SPEC.md` has the manual moved out of "Not for now", and says decisions follow the wording first and then the manual
-- [ ] `docs/TECH_STACK.md` describes the queue agent, the claim agent, the lookups, the new default model and `MODEL_NAME`
-- [ ] `docs/STATUS.md` describes what's built, the commands (`uv run -m agent`, `--limit 5`, `CLM-1001`), the new operations, and the results of the live run, without scoring it against `data/evals/`
-- [ ] This plan has every box ticked
-- [ ] `npm run check` passes
+- [x] Live, after `uv run -m backend.seed`: `uv run -m agent --limit 5` with the default model works five claims on its own, and `npm run dev` is running
+- [x] Live, in the browser: snapshots during the run show the to-do list filling in and items moving from To do to In progress to Done, and the queue counts changing. Afterwards, each of the five claims shows its steps and a "What the agent read" panel, and twenty claims are still Waiting
+- [x] Live: every decision has a section and a reason of two or three sentences. Every approval over $1,000 is waiting for sign-off with no payment. Every other approval is paid exactly its payout
+- [x] `docs/SPEC.md` has the manual moved out of "Not for now", and says decisions follow the wording first and then the manual
+- [x] `docs/TECH_STACK.md` describes the queue agent, the claim agent, the lookups, the new default model and `MODEL_NAME`
+- [x] `docs/STATUS.md` describes what's built, the commands (`uv run -m agent`, `--limit 5`, `CLM-1001`), the new operations, and the results of the live run, without scoring it against `data/evals/`
+- [x] This plan has every box ticked
+- [x] `npm run check` passes
 
 ## Not in this plan
 
